@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coming Home | Departures</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Inline SVG Sprite -->
+  <div id="svg-sprite-container"></div>
+
+  <!-- Background Canvas -->
+  <div class="background-container">
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="bg-particles"></div>
+  </div>
+
+  <main class="app-container">
+    
+    <!-- Header -->
+    <header class="departures-header">
+      <div class="header-titles">
+        <h1 class="main-title">Reunited</h1>
+        <h2 class="sub-title">The countdown to the end of long distance</h2>
+      </div>
+      <div class="header-clocks">
+        <div class="clock">
+          <span class="clock-label">LON</span>
+          <span class="clock-time" id="clock-lon">00:00</span>
+        </div>
+        <div class="clock">
+          <span class="clock-label">SIN</span>
+          <span class="clock-time" id="clock-sin">00:00</span>
+        </div>
+        <div class="clock">
+          <span class="clock-label">SYD</span>
+          <span class="clock-time" id="clock-syd">00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Information Ticker -->
+    <div class="info-ticker-container">
+      <div class="info-ticker">
+        <span>PLEASE PREPARE FOR TEARS OF JOY UPON ARRIVAL.</span>
+        <span>•</span>
+        <span>ALL DISTANCES ARE NOW OFFICIALLY CLOSING.</span>
+        <span>•</span>
+        <span>THANK YOU FOR YOUR PATIENCE DURING THE WAIT.</span>
+        <span>•</span>
+        <span>PLEASE PREPARE FOR A LIFETIME TOGETHER.</span>
+      </div>
+    </div>
+
+    <!-- Main Departures Board -->
+    <div class="departures-board" id="departures-board">
+      <!-- Cards will be dynamically injected here by JS -->
+    </div>
+
+    <!-- Bottom Information Panel -->
+    <footer class="bottom-panel">
+      <div class="panel-item">
+        <span class="panel-label">Next Flight</span>
+        <span class="panel-value" id="panel-next">-</span>
+      </div>
+      <div class="panel-item">
+        <span class="panel-label">Flights Landed</span>
+        <span class="panel-value" id="panel-completed">0/4</span>
+      </div>
+      <div class="panel-item">
+        <span class="panel-label">Counting Down To</span>
+        <span class="panel-value" id="panel-target">-</span>
+      </div>
+      <div class="panel-item">
+        <span class="panel-label">Journey Complete</span>
+        <span class="panel-value" id="panel-percent">0%</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Celebration Overlay -->
+  <div class="celebration-overlay" id="celebration-overlay">
+    <div class="celebration-content">
+      <h1 class="celebration-status">STATUS</h1>
+      <h2 class="celebration-title">PERMANENTLY<br>REUNITED</h2>
+      <p class="celebration-message">Welcome home ❤️</p>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

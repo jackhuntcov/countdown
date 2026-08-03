@@ -1,0 +1,677 @@
+:root {
+  --color-bg-dark: #0a0c10;
+  --color-board-bg: #12151c;
+  --color-card-bg: #1c2128;
+  --color-card-border: #30363d;
+  
+  --color-navy: #0c1427;
+  --color-charcoal: #1a1a1a;
+  --color-white: #f0f6fc;
+  --color-grey: #8b949e;
+  
+  --color-sq-gold: #cfab7a;
+  --color-amber: #ff9f0a;
+  --color-cyan: #32d74b;
+  
+  --status-scheduled: #8b949e;
+  --status-departed: #58a6ff;
+  --status-inflight: #32d74b; /* wait, cyan was asked */
+  --status-cyan: #64d2ff;
+  --status-arrived: #3fb950;
+  --status-completed: #cfab7a;
+
+  --font-main: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--color-bg-dark);
+  color: var(--color-white);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Background canvas */
+.background-container {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 0%, #151b23 0%, var(--color-bg-dark) 80%);
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/background.svg');
+  background-size: 100px 100px;
+  background-repeat: repeat;
+  opacity: 0.3;
+  animation: gridMove 60s linear infinite;
+}
+
+@keyframes gridMove {
+  from { background-position: 0 0; }
+  to { background-position: -100px -100px; }
+}
+
+.app-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  width: 100%;
+}
+
+/* Header */
+.departures-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-card-border);
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.header-titles .main-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--color-white), var(--color-grey));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.25rem;
+}
+
+.header-titles .sub-title {
+  font-size: 1.1rem;
+  color: var(--color-grey);
+  font-weight: 400;
+}
+
+.header-clocks {
+  display: flex;
+  gap: 2rem;
+}
+
+.clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.clock-label {
+  font-size: 0.75rem;
+  color: var(--color-sq-gold);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.clock-time {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+/* Ticker */
+.info-ticker-container {
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 8px;
+  padding: 0.75rem 0;
+  display: flex;
+  white-space: nowrap;
+}
+
+.info-ticker {
+  display: inline-flex;
+  gap: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-amber);
+  animation: ticker 25s linear infinite;
+  padding-left: 100%;
+}
+
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Departures Board */
+.departures-board {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 2rem;
+  position: relative;
+}
+
+@media (max-width: 1024px) {
+  .departures-board {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+/* Flight Card */
+.flight-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition-smooth);
+}
+
+.flight-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+  transform: skewX(-25deg);
+  transition: var(--transition-smooth);
+}
+
+.flight-card:hover::after {
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { left: -150%; }
+  100% { left: 200%; }
+}
+
+.flight-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  border-color: var(--color-sq-gold);
+}
+
+.flight-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--status-color, var(--status-scheduled));
+  transition: background-color 0.4s ease;
+}
+
+.flight-card.active {
+  animation: breathe 4s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  0% { box-shadow: 0 0 0px 0px rgba(100, 210, 255, 0); }
+  100% { box-shadow: 0 0 20px 0px rgba(100, 210, 255, 0.15); }
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.airline-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.airline-logo {
+  width: 48px;
+  height: 48px;
+}
+
+.flight-number {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-sq-gold);
+}
+
+.flight-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.05);
+  color: var(--status-color, var(--color-grey));
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Route Details */
+.route-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.route-point {
+  display: flex;
+  flex-direction: column;
+}
+
+.route-point.arr {
+  text-align: right;
+}
+
+.airport-code {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.city-name {
+  font-size: 1rem;
+  color: var(--color-grey);
+  margin-top: 0.25rem;
+}
+
+.flight-path {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 0 2rem;
+  position: relative;
+}
+
+.flight-path::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-card-border), transparent);
+}
+
+.flight-path svg {
+  width: 24px;
+  height: 24px;
+  color: var(--color-grey);
+  z-index: 1;
+  background: var(--color-card-bg);
+  padding: 0 4px;
+}
+
+/* Time Details */
+.time-details {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--color-card-border);
+  padding-top: 1.5rem;
+}
+
+.time-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.time-block.arr {
+  text-align: right;
+}
+
+.time-label {
+  font-size: 0.75rem;
+  color: var(--color-grey);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.time-value {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.date-value {
+  font-size: 0.875rem;
+  color: var(--color-sq-gold);
+}
+
+/* Countdown */
+.countdown-container {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--color-card-border);
+}
+
+.countdown-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-grey);
+}
+
+.split-flap-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.flap-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.flap-unit-label {
+  font-size: 0.65rem;
+  color: var(--color-grey);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.flap-digits {
+  display: flex;
+  gap: 0.2rem;
+}
+
+/* The actual split flap digit */
+.flap {
+  position: relative;
+  width: 28px;
+  height: 40px;
+  background: var(--color-charcoal);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  perspective: 200px;
+  border: 1px solid #333;
+}
+
+.flap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #000;
+  z-index: 5;
+}
+
+.flap-top, .flap-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  background: var(--color-charcoal);
+  z-index: 1;
+}
+
+.flap-top {
+  top: 0;
+  bottom: 50%;
+  align-items: flex-end;
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+}
+
+.flap-bottom {
+  top: 50%;
+  bottom: 0;
+  align-items: flex-start;
+  border-radius: 0 0 4px 4px;
+  transform-origin: top;
+}
+
+.flap-top span {
+  transform: translateY(50%);
+}
+
+.flap-bottom span {
+  transform: translateY(-50%);
+}
+
+/* Flip animation classes */
+.flap-anim-top {
+  animation: flipTop 0.3s ease-in forwards;
+  background: var(--color-charcoal);
+  z-index: 10;
+}
+
+.flap-anim-bottom {
+  animation: flipBottom 0.3s ease-out 0.3s forwards;
+  background: var(--color-charcoal);
+  transform: rotateX(90deg);
+  z-index: 10;
+}
+
+@keyframes flipTop {
+  0% { transform: rotateX(0deg); }
+  100% { transform: rotateX(-90deg); }
+}
+
+@keyframes flipBottom {
+  0% { transform: rotateX(90deg); }
+  100% { transform: rotateX(0deg); }
+}
+
+/* Completed Message */
+.completed-message {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--status-completed);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Layover Card */
+.layover-card {
+  align-self: center;
+  background: rgba(28, 33, 40, 0.6);
+  border: 1px dashed var(--color-card-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  animation: subtlePulse 3s infinite ease-in-out;
+}
+
+@keyframes subtlePulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; border-color: rgba(255,255,255,0.3); }
+}
+
+.layover-card svg {
+  width: 32px;
+  height: 32px;
+  color: var(--color-sq-gold);
+  margin-bottom: 0.5rem;
+}
+
+.layover-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-grey);
+}
+
+.layover-airport {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.layover-duration {
+  font-family: var(--font-mono);
+  color: var(--color-amber);
+  font-size: 0.875rem;
+}
+
+/* Space filler for grid layout */
+.grid-space {
+  display: none;
+}
+@media (min-width: 1025px) {
+  .grid-space {
+    display: block;
+  }
+}
+
+.bottom-panel {
+  display: flex;
+  justify-content: space-between;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  padding: 1.5rem 2rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.panel-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.panel-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-grey);
+  letter-spacing: 0.05em;
+}
+
+.panel-value {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+/* Celebration Overlay */
+.celebration-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 16, 0.95);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s ease-in-out;
+}
+
+.celebration-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.celebration-content {
+  text-align: center;
+  transform: translateY(20px);
+  transition: transform 2s ease-out;
+}
+
+.celebration-overlay.active .celebration-content {
+  transform: translateY(0);
+}
+
+.celebration-status {
+  font-size: 1.5rem;
+  color: var(--color-sq-gold);
+  letter-spacing: 0.4em;
+  margin-bottom: 1rem;
+}
+
+.celebration-title {
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 2rem;
+  background: linear-gradient(135deg, #fff, #cfab7a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.celebration-message {
+  font-size: 2rem;
+  font-weight: 300;
+  color: #fff;
+}
+
+/* Bottom Panel */
+.bottom-panel {
+  display: flex;
+  justify-content: space-between;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  padding: 1.5rem 2rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.panel-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.panel-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-grey);
+  letter-spacing: 0.05em;
+}
+
+.panel-value {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-white);
+}
